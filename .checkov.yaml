@@ -1,0 +1,32 @@
+# .checkov.yaml
+# Author : Ram
+# Purpose: Checkov security scan configuration — skip intentional findings
+
+framework:
+  - terraform
+
+# ── Intentional skips with documented justification ───────────────────────
+skip-check:
+  # Public EKS endpoint is intentional; access is restricted by CIDR list
+  - CKV_AWS_58   # EKS public endpoint — controlled via access_cidrs variable
+  # Velero bucket — lifecycle configured in Terraform, not via bucket policy
+  - CKV_AWS_18   # S3 bucket access logging — add separately if required
+  # IMDSv2 is enforced via metadata_options in all launch templates
+  - CKV_AWS_341  # Handled in node group launch template config
+
+# ── Enforce these checks ──────────────────────────────────────────────────
+check:
+  - CKV_AWS_79   # IMDSv2
+  - CKV_AWS_111  # IAM policies — no wildcards
+  - CKV_AWS_337  # SSM managed instances
+  - CKV_K8S_8    # Liveness probe
+  - CKV_K8S_9    # Readiness probe
+  - CKV_K8S_14   # Image tag not latest
+  - CKV_K8S_28   # No privileged containers
+  - CKV_K8S_30   # No CAP_SYS_ADMIN
+  - CKV_K8S_37   # No dangerous capabilities
+
+compact: true
+quiet: false
+directory: .
+output: cli
